@@ -19,6 +19,8 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
   const speaker = locale === 'ar' ? sermon.speakerAr : sermon.speaker;
   const series = locale === 'ar' ? sermon.seriesAr : sermon.series;
   const excerpt = locale === 'ar' ? sermon.excerptAr : sermon.excerpt;
+  const scripture = locale === 'ar' ? sermon.scriptureAr ?? sermon.scripture : sermon.scripture;
+  const href = `/${locale}/sermons/${sermon.slug}`;
 
   const formattedDate = new Date(sermon.date).toLocaleDateString(
     locale === 'ar' ? 'ar-LB' : 'en-US',
@@ -46,10 +48,9 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
             </div>
           )}
           {sermon.youtubeUrl && (
-            <a
-              href={sermon.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={href}
+              aria-label={title}
               className="absolute inset-0 flex items-center justify-center group"
               style={sermon.thumbnailUrl ? { background: 'rgba(0,0,0,0.25)' } : undefined}
             >
@@ -58,15 +59,17 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
                   <path d="M8 5l11 7-11 7V5z" fill="#B8860B" />
                 </svg>
               </div>
-            </a>
+            </Link>
           )}
         </div>
         {/* Content */}
         <div className="p-8 flex flex-col justify-center">
           <p className="label-gold mb-2">{series}</p>
-          <h3 className="font-serif text-2xl md:text-3xl text-brown-deep mb-3">{title}</h3>
+          <h3 dir="auto" className="font-serif text-2xl md:text-3xl text-brown-deep mb-3">
+            <Link href={href} className="hover:text-gold transition-colors">{title}</Link>
+          </h3>
           <p className="text-brown-mid mb-2 text-sm">{speaker} · {formattedDate}{sermon.duration > 0 ? ` · ${sermon.duration} ${tCommon('min')}` : ''}</p>
-          <p className="text-brown-mid leading-relaxed mb-6 line-clamp-3">{excerpt}</p>
+          {excerpt && <p dir="auto" className="text-brown-mid leading-relaxed mb-6 line-clamp-3">{excerpt}</p>}
           <div className="flex flex-wrap gap-2 mb-6">
             {sermon.tags.slice(0, 3).map(tag => (
               <span key={tag} className="text-xs px-3 py-1 rounded-full bg-parchment-light text-brown-mid border border-gold-light">
@@ -75,15 +78,13 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
             ))}
           </div>
           <div className="flex gap-3 flex-wrap">
+            <Link href={href} className="btn-gold text-sm">
+              {sermon.youtubeUrl ? tCommon('watchNow') : tCommon('readMore')}
+            </Link>
             {sermon.youtubeUrl && (
-              <a href={sermon.youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-gold text-sm">
-                {tCommon('watchNow')}
+              <a href={sermon.youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                {t('watchOn')}
               </a>
-            )}
-            {!sermon.youtubeUrl && (
-              <Link href={`/${locale}/sermons/${sermon.slug}`} className="btn-outline text-sm">
-                {tCommon('readMore')}
-              </Link>
             )}
           </div>
         </div>
@@ -108,10 +109,9 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
           <CrossIcon size={40} color="#B8860B" className="opacity-25" />
         )}
         {sermon.youtubeUrl && (
-          <a
-            href={sermon.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={href}
+            aria-label={title}
             className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
             style={sermon.thumbnailUrl ? { background: 'rgba(0,0,0,0.3)' } : undefined}
           >
@@ -120,42 +120,30 @@ export default function SermonCard({ sermon, variant = 'grid' }: SermonCardProps
                 <path d="M8 5l11 7-11 7V5z" fill="#B8860B" />
               </svg>
             </div>
-          </a>
+          </Link>
+        )}
+        {sermon.duration > 0 && (
+          <span className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-medium text-white">
+            {sermon.duration} {tCommon('min')}
+          </span>
         )}
       </div>
       {/* Meta */}
       <div className="flex items-center gap-2 mb-2 flex-wrap">
-        <span className="label-gold text-xs">{series}</span>
-        <span className="text-brown-muted text-xs">·</span>
-        <span className="text-brown-muted text-xs">{sermon.scripture}</span>
+        <span className="label-gold text-xs">{formattedDate}</span>
+        {scripture && <span className="text-brown-muted text-xs">·</span>}
+        {scripture && <span dir="auto" className="text-brown-muted text-xs">{scripture}</span>}
       </div>
-      <h3 className="font-serif text-xl text-brown-deep mb-2 group-hover:text-gold transition-colors leading-snug">
-        {title}
+      <h3 dir="auto" className="font-serif text-xl text-brown-deep mb-2 group-hover:text-gold transition-colors leading-snug">
+        <Link href={href}>{title}</Link>
       </h3>
       <p className="text-brown-mid text-sm mb-3">
-        {speaker}{sermon.duration > 0 ? ` · ${sermon.duration} ${tCommon('min')}` : ''}
+        {speaker}
       </p>
-      <p className="text-brown-mid text-sm leading-relaxed line-clamp-2 flex-1 mb-4">
-        {excerpt}
-      </p>
-      <div className="flex gap-2 mt-auto">
-        {sermon.youtubeUrl ? (
-          <a
-            href={sermon.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gold text-sm font-medium hover:underline"
-          >
-            {tCommon('watchNow')} →
-          </a>
-        ) : (
-          <Link
-            href={`/${locale}/sermons/${sermon.slug}`}
-            className="text-gold text-sm font-medium hover:underline"
-          >
-            {tCommon('readMore')} →
-          </Link>
-        )}
+      <div className="flex gap-2 mt-auto pt-2">
+        <Link href={href} className="text-gold text-sm font-medium hover:underline">
+          {sermon.youtubeUrl ? tCommon('watchNow') : tCommon('readMore')} <span className="inline-block rtl:rotate-180">→</span>
+        </Link>
       </div>
     </article>
   );

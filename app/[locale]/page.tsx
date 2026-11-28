@@ -13,7 +13,7 @@ import VerseBlock from '@/components/VerseBlock';
 import { fallbackSermons, fallbackServiceTimes } from '@/lib/fallback-data';
 import { safeFetch, sanityImageUrl, queries } from '@/lib/sanity-fetch';
 import { churchImages } from '@/lib/church-images';
-import { fetchYouTubeVideos, youtubeToSermons } from '@/lib/youtube';
+import { getAllSermons } from '@/lib/youtube';
 
 export async function generateMetadata({ params: { locale } }: { params: { locale: string } }): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'home' });
@@ -26,12 +26,12 @@ export default async function HomePage({ params: { locale } }: { params: { local
   const tCommon = await getTranslations({ locale, namespace: 'common' });
 
   // Fetch from Sanity + YouTube in parallel
-  const [cms, cmsMinistries, cmsServiceTimes, cmsSermons, ytVideos] = await Promise.all([
+  const [cms, cmsMinistries, cmsServiceTimes, cmsSermons, ytSermons] = await Promise.all([
     safeFetch<any>(queries.homePage),
     safeFetch<any[]>(queries.ministries),
     safeFetch<any[]>(queries.serviceTimes),
     safeFetch<any[]>(queries.sermons),
-    fetchYouTubeVideos(),
+    getAllSermons(),
   ]);
 
   const heroImageUrl = sanityImageUrl(cms?.heroImage) ?? churchImages.homeHero;
@@ -47,8 +47,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
   const gospelText = (locale === 'ar' ? cms?.gospelTextAr : cms?.gospelText) ?? t('gospelText');
   const marqueeVerses = cms?.marqueeVerses ?? undefined;
 
-  // Latest sermon: YouTube first, then Sanity CMS, then static fallback
-  const ytSermons = youtubeToSermons(ytVideos);
+  // Latest sermon: newest video on the channel, then Sanity CMS, then static fallback
   const featuredSermon =
     ytSermons[0] ??
     (cmsSermons?.find((s: any) => s.featured)) ??

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import HeroSection from '@/components/HeroSection';
 import SermonsClient from '@/components/SermonsClient';
-import { fetchYouTubeVideos, youtubeToSermons } from '@/lib/youtube';
+import { getAllSermons, CHANNEL_URL } from '@/lib/youtube';
 import { fallbackSermons } from '@/lib/fallback-data';
 import { churchImages } from '@/lib/church-images';
 
@@ -16,9 +16,9 @@ export async function generateMetadata({ params: { locale } }: { params: { local
 export default async function SermonsPage({ params: { locale } }: { params: { locale: string } }) {
   const t = await getTranslations({ locale, namespace: 'sermons' });
 
-  // Fetch from YouTube RSS — falls back to static data if unavailable
-  const ytVideos = await fetchYouTubeVideos();
-  const sermons = ytVideos.length > 0 ? youtubeToSermons(ytVideos) : fallbackSermons;
+  // Full channel archive + live RSS feed (see lib/youtube.ts)
+  const all = await getAllSermons();
+  const sermons = all.length > 0 ? all : fallbackSermons;
 
   return (
     <>
@@ -29,7 +29,7 @@ export default async function SermonsPage({ params: { locale } }: { params: { lo
         minHeight="min-h-[55vh]"
         backgroundImageUrl={churchImages.sermonsHero}
       />
-      <SermonsClient sermons={sermons} />
+      <SermonsClient sermons={sermons} channelUrl={CHANNEL_URL} />
     </>
   );
 }

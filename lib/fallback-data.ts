@@ -13,6 +13,9 @@ export interface Sermon {
   series: string;
   seriesAr: string;
   scripture: string;
+  scriptureAr?: string;
+  /** English Bible book names referenced (used for filtering) */
+  books?: string[];
   duration: number;
   youtubeUrl: string;
   thumbnailUrl?: string;
@@ -290,6 +293,8 @@ export const fallbackStaff: StaffMember[] = [
     roleAr: 'شماس',
     staffType: 'deacon',
     initials: 'JC',
+    photo: '/staff/jean.jpg',
+    photoPosition: 'center 30%',
     bio: '',
     bioAr: '',
   },
